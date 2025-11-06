@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Người dùng - React CRUD</title>
+    
+    <!-- BƯỚC 1: Thêm các thư viện React qua CDN -->
+    <script src='https://unpkg.com/react@18/umd/react.development.js'></script>
+    <script src='https://unpkg.com/react-dom@18/umd/react-dom.development.js'></script>
+    <script src='https://unpkg.com/@babel/standalone/babel.min.js'></script>
+    
+    <style>
+        /* BƯỚC 8: CSS cho giao diện */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        /* Search form */
+        .search-section {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Add button */
+        .add-section {
+            margin-bottom: 30px;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        /* Buttons in table */
+        .btn-edit, .btn-delete {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #38a169;
+        }
+
+        .btn-delete {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #e53e3e;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h4 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-save, .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #5568d3;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #333;
+        }
+
+        .btn-cancel:hover {
+            background: #cbd5e0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- BƯỚC 1: Tạo div root để render React -->
+    <div id="root"></div>
+
+    <!-- BƯỚC 1: Viết mã React trong script type="text/babel" -->
+    <script type="text/babel">
+        // ===== BƯỚC 3: Component SearchForm - Tìm kiếm =====
+        // Nhận hàm onChangeValue từ props để gửi dữ liệu lên component cha
+        function SearchForm({ onChangeValue }) {
+            return (
+                <div className="search-section">
+                    <input
+                        type="text"
+                        className="search-input"
+                        placeholder="🔍 Tìm kiếm theo tên hoặc username..."
+                        // Sử dụng onChange để bắt sự kiện nhập liệu
+                        // Mỗi khi người dùng gõ, gọi onChangeValue và truyền giá trị lên App
+                        onChange={(e) => onChangeValue(e.target.value)}
+                    />
+                </div>
+            );
+        }
+
+        // ===== BƯỚC 5: Component AddUser - Thêm người dùng =====
+        function AddUser({ onAdd }) {
+            // State để điều khiển hiển thị/ẩn form
+            const [adding, setAdding] = React.useState(false);
+            
+            // State lưu thông tin người dùng với cấu trúc lồng nhau (nested)
+            const [user, setUser] = React.useState({
+                name: "",
+                username: "",
+                email: "",
+                address: { street: "", suite: "", city: "" }, // Đối tượng lồng
+                phone: "",
+                website: ""
+            });
+
+            // Xử lý thay đổi input - Quan trọng: xử lý state lồng nhau
+            const handleChange = (e) => {
+                const { id, value } = e.target;
+                
+                // Nếu là các trường thuộc address (lồng nhau)
+                if (["street", "suite", "city"].includes(id)) {
+                    // Phải spread cả user và address để giữ nguyên các giá trị cũ
+                    setUser({ 
+                        ...user, 
+                        address: { ...user.address, [id]: value } 
+                    });
+                } else {
+                    // Các trường thông thường
+                    setUser({ ...user, [id]: value });
+                }
+            };
+
+            // Xử lý khi nhấn nút Thêm
+            const handleAdd = () => {
+                // Validation: kiểm tra các trường bắt buộc
+                if (user.name === "" || user.username === "") {
+                    alert("⚠️ Vui lòng nhập Họ và tên và Tên đăng nhập!");
+                    return;
+                }
+                
+                // Gọi hàm onAdd từ props để truyền dữ liệu lên App
+                onAdd(user);
+                
+                // Reset form về trạng thái ban đầu
+                setUser({ 
+                    name: "", 
+                    username: "", 
+                    email: "", 
+                    address: { street: "", suite: "", city: "" }, 
+                    phone: "", 
+                    website: "" 
+                });
+                
+                // Đóng form
+                setAdding(false);
+            };
+
+            return (
+                <div className="add-section">
+                    {/* Nút mở form thêm */}
+                    <button className="btn-add" onClick={() => setAdding(true)}>
+                        ➕ Thêm người dùng mới
+                    </button>
+
+                    {/* Modal form - chỉ hiển thị khi adding = true */}
+                    {adding && (
+                        <div className="modal-overlay">
+                            <div className="modal-content">
+                                <h4>➕ Thêm người dùng mới</h4>
+                                
+                                <div className="form-group">
+                                    <label htmlFor="name">Họ và tên *</label>
+                                    <input 
+                                        id="name" 
+                                        type="text" 
+                                        value={user.name}
+                                        onChange={handleChange}
+                                        placeholder="VD: Nguyễn Văn An"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="username">Tên đăng nhập *</label>
+                                    <input 
+                                        id="username" 
+                                        type="text" 
+                                        value={user.username}
+                                        onChange={handleChange}
+                                        placeholder="VD: nguyenvanan"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="email">Email</label>
+                                    <input 
+                                        id="email" 
+                                        type="email" 
+                                        value={user.email}
+                                        onChange={handleChange}
+                                        placeholder="VD: an.nguyen@email.vn"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="street">Đường</label>
+                                    <input 
+                                        id="street" 
+                                        type="text" 
+                                        value={user.address.street}
+                                        onChange={handleChange}
+                                        placeholder="VD: Đường Láng"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="suite">Tầng/Số nhà</label>
+                                    <input 
+                                        id="suite" 
+                                        type="text" 
+                                        value={user.address.suite}
+                                        onChange={handleChange}
+                                        placeholder="VD: Tầng 3"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="city">Thành phố</label>
+                                    <input 
+                                        id="city" 
+                                        type="text" 
+                                        value={user.address.city}
+                                        onChange={handleChange}
+                                        placeholder="VD: Hà Nội"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="phone">Số điện thoại</label>
+                                    <input 
+                                        id="phone" 
+                                        type="text" 
+                                        value={user.phone}
+                                        onChange={handleChange}
+                                        placeholder="VD: 0912-345-678"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="website">Website</label>
+                                    <input 
+                                        id="website" 
+                                        type="text" 
+                                        value={user.website}
+                                        onChange={handleChange}
+                                        placeholder="VD: nguyenvanan.vn"
+                                    />
+                                </div>
+
+                                <div className="modal-buttons">
+                                    <button className="btn-save" onClick={handleAdd}>
+                                        💾 Lưu
+                                    </button>
+                                    <button className="btn-cancel" onClick={() => setAdding(false)}>
+                                        ✖️ Hủy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ===== BƯỚC 4, 6, 7: Component ResultTable - Hiển thị, Sửa, Xóa =====
+        function ResultTable({ keyword, user, onAdded }) {
+            // State lưu danh sách người dùng
+            const [users, setUsers] = React.useState([]);
+            
+            // State lưu trạng thái loading
+            const [loading, setLoading] = React.useState(true);
+            
+            // BƯỚC 6: State lưu thông tin người dùng đang chỉnh sửa
+            const [editing, setEditing] = React.useState(null);
+
+            // BƯỚC 4: useEffect - Tải dữ liệu từ API khi component mount
+            // Dependency array [] có nghĩa là chỉ chạy 1 lần khi component được render lần đầu
+            React.useEffect(() => {
+                // Dữ liệu mẫu người dùng Việt Nam
+                const dummyData = [
+                    {
+                        id: 1,
+                        name: "Nguyễn Văn An",
+                        username: "nguyenvanan",
+                        email: "an.nguyen@email.vn",
+                        address: { street: "Đường Láng", suite: "Tầng 3", city: "Hà Nội" },
+                        phone: "0912-345-678",
+                        website: "nguyenvanan.vn"
+                    },
+                    {
+                        id: 2,
+                        name: "Trần Thị Bình",
+                        username: "tranthibinh",
+                        email: "binh.tran@email.vn",
+                        address: { street: "Nguyễn Huệ", suite: "Tầng 5", city: "Hồ Chí Minh" },
+                        phone: "0923-456-789",
+                        website: "tranthibinh.vn"
+                    },
+                    {
+                        id: 3,
+                        name: "Lê Văn Cường",
+                        username: "levancuong",
+                        email: "cuong.le@email.vn",
+                        address: { street: "Trần Phú", suite: "Tầng 2", city: "Đà Nẵng" },
+                        phone: "0934-567-890",
+                        website: "levancuong.vn"
+                    },
+                    {
+                        id: 4,
+                        name: "Phạm Thị Dung",
+                        username: "phamthidung",
+                        email: "dung.pham@email.vn",
+                        address: { street: "Lê Lợi", suite: "Tầng 7", city: "Hải Phòng" },
+                        phone: "0945-678-901",
+                        website: "phamthidung.vn"
+                    },
+                    {
+                        id: 5,
+                        name: "Hoàng Văn Em",
+                        username: "hoangvanem",
+                        email: "em.hoang@email.vn",
+                        address: { street: "Hai Bà Trưng", suite: "Tầng 4", city: "Cần Thơ" },
+                        phone: "0956-789-012",
+                        website: "hoangvanem.vn"
+                    },
+                    {
+                        id: 6,
+                        name: "Đặng Thị Phương",
+                        username: "dangthiphuong",
+                        email: "phuong.dang@email.vn",
+                        address: { street: "Nguyễn Trãi", suite: "Tầng 6", city: "Huế" },
+                        phone: "0967-890-123",
+                        website: "dangthiphuong.vn"
+                    },
+                    {
+                        id: 7,
+                        name: "Vũ Văn Giang",
+                        username: "vuvangiang",
+                        email: "giang.vu@email.vn",
+                        address: { street: "Bà Triệu", suite: "Tầng 8", city: "Nha Trang" },
+                        phone: "0978-901-234",
+                        website: "vuvangiang.vn"
+                    },
+                    {
+                        id: 8,
+                        name: "Bùi Thị Hoa",
+                        username: "buithihoa",
+                        email: "hoa.bui@email.vn",
+                        address: { street: "Lý Thường Kiệt", suite: "Tầng 9", city: "Vũng Tàu" },
+                        phone: "0989-012-345",
+                        website: "buithihoa.vn"
+                    },
+                    {
+                        id: 9,
+                        name: "Đinh Văn Khoa",
+                        username: "dinhvankhoa",
+                        email: "khoa.dinh@email.vn",
+                        address: { street: "Quang Trung", suite: "Tầng 1", city: "Đà Lạt" },
+                        phone: "0990-123-456",
+                        website: "dinhvankhoa.vn"
+                    },
+                    {
+                        id: 10,
+                        name: "Trương Thị Lan",
+                        username: "truongthilan",
+                        email: "lan.truong@email.vn",
+                        address: { street: "Hùng Vương", suite: "Tầng 10", city: "Quy Nhơn" },
+                        phone: "0901-234-567",
+                        website: "truongthilan.vn"
+                    }
+                ];
+                
+                // Giả lập loading như gọi API
+                setTimeout(() => {
+                    setUsers(dummyData);
+                    setLoading(false);
+                }, 500);
+            }, []); // [] = chỉ chạy 1 lần khi mount
+
+            // BƯỚC 5: useEffect - Lắng nghe khi có user mới được thêm
+            // Dependency [user] có nghĩa là chạy mỗi khi prop user thay đổi
+            React.useEffect(() => {
+                if (user) {
+                    // Thêm user mới vào danh sách với id mới
+                    setUsers((prev) => [...prev, { ...user, id: prev.length + 1 }]);
+                    // Gọi callback để thông báo đã thêm xong
+                    onAdded();
+                }
+            }, [user]); // Chạy khi user thay đổi
+
+            // BƯỚC 4: Lọc danh sách theo keyword
+            // Tìm kiếm trong name và username (không phân biệt hoa thường)
+            const filteredUsers = users.filter((u) =>
+                u.name.toLowerCase().includes(keyword.toLowerCase()) ||
+                u.username.toLowerCase().includes(keyword.toLowerCase())
+            );
+
+            // BƯỚC 6: Hàm xử lý khi nhấn nút Sửa
+            // QUAN TRỌNG: Phải deep copy để tránh thay đổi dữ liệu gốc
+            function editUser(user) {
+                // Spread operator để tạo bản sao
+                // Phải copy cả user và address (đối tượng lồng)
+                setEditing({ ...user, address: { ...user.address } });
+            }
+
+            // BƯỚC 6: Xử lý thay đổi khi đang edit
+            const handleEditChange = (field, value) => {
+                // Kiểm tra xem field có thuộc address không
+                if (["street", "suite", "city"].includes(field)) {
+                    setEditing({
+                        ...editing,
+                        address: { ...editing.address, [field]: value }
+                    });
+                } else {
+                    setEditing({ ...editing, [field]: value });
+                }
+            };
+
+            // BƯỚC 6: Lưu thông tin sau khi chỉnh sửa
+            function saveUser() {
+                // Dùng map để tìm và thay thế user có id trùng
+                setUsers(prev => prev.map(u => 
+                    u.id === editing.id ? editing : u
+                ));
+                // Đóng form edit
+                setEditing(null);
+            }
+
+            // BƯỚC 7: Xóa người dùng
+            function removeUser(id) {
+                // Dùng filter để loại bỏ user có id trùng
+                // filter trả về mảng mới chỉ chứa các phần tử thỏa điều kiện
+                setUsers((prev) => prev.filter((u) => u.id !== id));
+            }
+
+            // Hiển thị loading
+            if (loading) {
+                return <div className="loading">⏳ Đang tải dữ liệu...</div>;
+            }
+
+            return (
+                <div className="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã số</th>
+                                <th>Họ và tên</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Email</th>
+                                <th>Thành phố</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {/* Kiểm tra nếu không có kết quả */}
+                            {filteredUsers.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6" className="no-results">
+                                        😔 Không tìm thấy kết quả phù hợp
+                                    </td>
+                                </tr>
+                            ) : (
+                                // Dùng map để render từng user thành row
+                                filteredUsers.map((u) => (
+                                    <tr key={u.id}>
+                                        <td>{u.id}</td>
+                                        <td>{u.name}</td>
+                                        <td>{u.username}</td>
+                                        <td>{u.email}</td>
+                                        <td>{u.address?.city || 'N/A'}</td>
+                                        <td>
+                                            <button 
+                                                className="btn-edit" 
+                                                onClick={() => editUser(u)}
+                                            >
+                                                ✏️ Sửa
+                                            </button>
+                                            <button 
+                                                className="btn-delete" 
+                                                onClick={() => removeUser(u.id)}
+                                            >
+                                                ❌ Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+
+                    {/* BƯỚC 6: Modal form Edit - chỉ hiển thị khi editing !== null */}
+                    {editing && (
+                        <div className="modal-overlay">
+                            <div className="modal-content">
+                                <h4>✏️ Chỉnh sửa người dùng</h4>
+                                
+                                <div className="form-group">
+                                    <label htmlFor="edit-name">Họ và tên</label>
+                                    <input 
+                                        id="edit-name"
+                                        type="text" 
+                                        value={editing.name}
+                                        onChange={(e) => handleEditChange("name", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-username">Tên đăng nhập</label>
+                                    <input 
+                                        id="edit-username"
+                                        type="text" 
+                                        value={editing.username}
+                                        onChange={(e) => handleEditChange("username", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-email">Email</label>
+                                    <input 
+                                        id="edit-email"
+                                        type="email" 
+                                        value={editing.email}
+                                        onChange={(e) => handleEditChange("email", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-street">Đường</label>
+                                    <input 
+                                        id="edit-street"
+                                        type="text" 
+                                        value={editing.address.street}
+                                        onChange={(e) => handleEditChange("street", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-suite">Tầng/Số nhà</label>
+                                    <input 
+                                        id="edit-suite"
+                                        type="text" 
+                                        value={editing.address.suite}
+                                        onChange={(e) => handleEditChange("suite", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-city">Thành phố</label>
+                                    <input 
+                                        id="edit-city"
+                                        type="text" 
+                                        value={editing.address.city}
+                                        onChange={(e) => handleEditChange("city", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-phone">Số điện thoại</label>
+                                    <input 
+                                        id="edit-phone"
+                                        type="text" 
+                                        value={editing.phone}
+                                        onChange={(e) => handleEditChange("phone", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="edit-website">Website</label>
+                                    <input 
+                                        id="edit-website"
+                                        type="text" 
+                                        value={editing.website}
+                                        onChange={(e) => handleEditChange("website", e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="modal-buttons">
+                                    <button className="btn-save" onClick={saveUser}>
+                                        💾 Lưu thay đổi
+                                    </button>
+                                    <button className="btn-cancel" onClick={() => setEditing(null)}>
+                                        ✖️ Hủy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ===== BƯỚC 2: Component chính App - Quản lý state tập trung =====
+        function App() {
+            // State lưu từ khóa tìm kiếm
+            const [kw, setKeyword] = React.useState("");
+            
+            // State lưu người dùng mới được thêm
+            const [newUser, setNewUser] = React.useState(null);
+
+            return (
+                <div className="container">
+                    <h1>👥 Quản lý Người dùng</h1>
+                    
+                    {/* Component tìm kiếm - truyền hàm setKeyword xuống */}
+                    <SearchForm onChangeValue={setKeyword} />
+                    
+                    {/* Component thêm user - truyền hàm setNewUser xuống */}
+                    <AddUser onAdd={setNewUser} />
+                    
+                    {/* Component bảng kết quả - truyền keyword, user mới, và callback */}
+                    <ResultTable 
+                        keyword={kw} 
+                        user={newUser} 
+                        onAdded={() => setNewUser(null)} 
+                    />
+                </div>
+            );
+        }
+
+        // BƯỚC 1: Render component App vào DOM
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
